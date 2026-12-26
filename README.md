@@ -109,11 +109,9 @@ The generator reads extracted game data from `assets/` and writes generated Mark
 
 The GitHub Pages workflow runs the generator before building the Jekyll site and checks Python formatting with Ruff.
 
-## Site
+## Deployment
 
-The wiki is deployed to two environments:
-
-- **Stage:** [https://r0ute.github.io/bw-wiki/](https://r0ute.github.io/bw-wiki/)
-- **Production:** [https://bellwright-wiki.github.io/](https://bellwright-wiki.github.io/)
-
-The documentation covers Bellwright game data, including items, quests, NPCs, resources, crafting, and gameplay information.
+| Environment | Branch |
+|---|---|
+| [Stage](https://r0ute.github.io/bw-wiki/) | Any branch except `master` |
+| [Production](https://bellwright-wiki.github.io/) | `master` |
