@@ -111,6 +111,9 @@ The GitHub Pages workflow runs the generator before building the Jekyll site and
 
 ## Site
 
-[View the Bellwright Wiki](https://r0ute.github.io/bw-wiki/)
+The wiki is deployed to two environments:
+
+- **Stage:** [https://r0ute.github.io/bw-wiki/](https://r0ute.github.io/bw-wiki/)
+- **Production:** [https://bellwright-wiki.github.io/](https://bellwright-wiki.github.io/)
 
 The documentation covers Bellwright game data, including items, quests, NPCs, resources, crafting, and gameplay information.
