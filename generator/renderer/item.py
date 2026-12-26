@@ -5,9 +5,9 @@ import os
 from pathlib import Path
 
 from ..cache import icon
+from ..cache.item import AssetCache
 from ..indexer import item_category as category
 from . import item_markdown as markdown
-from ..cache.item import AssetCache
 from .item_category_schema.mapping import schema_module as category_schema_module
 from .item_page_schema import FIELDS as ITEM_PAGE_FIELDS
 from .item_schema_common import FieldExtractor, extract_fields

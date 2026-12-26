@@ -1,7 +1,5 @@
 """Deterministic item output-path planning, completed during indexing."""
 
-from pathlib import Path
-
 
 def _group_ancestors(index, node):
     return [index.nodes[key] for key in node.group_ancestors]

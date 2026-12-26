@@ -15,7 +15,8 @@ from .cache.json import prime_assets
 from .indexer import animal, character, item, merchant, quest
 from .renderer import animal as animal_renderer
 from .renderer import character as character_renderer
-from .renderer import common, item as item_renderer
+from .renderer import common
+from .renderer import item as item_renderer
 from .renderer import merchant as merchant_renderer
 from .renderer import quest as quest_renderer
 

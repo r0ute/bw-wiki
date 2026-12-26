@@ -2,8 +2,8 @@
 
 from pathlib import Path
 
-from .json import load_json, normalize_objects
 from ..indexer.quest_parser import ObjectIndex, quest_name_and_title
+from .json import load_json, normalize_objects
 
 QUEST_ROOT = Path("Bellwright/Content/Mist/Data/Quests")
 

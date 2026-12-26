@@ -5,7 +5,6 @@ from pathlib import Path
 from typing import Any
 
 from ..cache import icon
-from .common import page_front_matter
 from ..cache.animal import AnimalCache, display_reference, text_value
 from ..indexer.animal_model import (
     HorseBreed,
@@ -195,7 +194,8 @@ def write_livestock_page(
     _write_page(
         output,
         "Livestock",
-        "Livestock prices, lifecycle stages, breeding names, manure production, and husbandry facilities.",
+        "Livestock prices, lifecycle stages, breeding names, manure production, "
+        "and husbandry facilities.",
         sections,
     )
 
@@ -381,7 +381,8 @@ def write_horses_page(
     _write_page(
         output,
         "Horses",
-        "Horse breed prices and stats, tier templates, breeding facilities, and traits.",
+        "Horse breed prices and stats, tier templates, breeding facilities, "
+        "and traits.",
         sections,
     )
 
@@ -494,7 +495,8 @@ def write_animal_skills_page(
     _write_page(
         output,
         "Animal Skills",
-        "Animal skill templates with starting skill ranges and potential maximum levels.",
+        "Animal skill templates with starting skill ranges "
+        "and potential maximum levels.",
         sections,
     )
 
@@ -640,7 +642,8 @@ def write_animal_equipment_page(
     _write_page(
         output,
         "Animal Equipment",
-        "Horse starting gear and animal starting equipment templates, including items, probabilities, and quantities.",
+        "Horse starting gear and animal starting equipment templates, "
+        "including items, probabilities, and quantities.",
         sections,
     )
 
@@ -686,7 +689,8 @@ def write_quest_animals_page(
     _write_page(
         output,
         "Quest Animals",
-        "Named quest animals, including species, breed, life stage, skills, equipment, and special properties.",
+        "Named quest animals, including species, breed, life stage, "
+        "skills, equipment, and special properties.",
         sections,
     )
 

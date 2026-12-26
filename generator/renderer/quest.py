@@ -4,8 +4,8 @@ import re
 from dataclasses import replace
 from pathlib import Path
 
-from .common import page_front_matter
 from ..indexer.quest_model import Quest, QuestItem, QuestNode, QuestReward, QuestStep
+from .common import page_front_matter
 
 
 def _format_reward(reward: QuestReward) -> str:
