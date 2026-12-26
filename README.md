@@ -35,27 +35,21 @@ flowchart TB
     end
 
     subgraph Indexing["Phase 1 — Indexing"]
-        AI[Animal indexer]
-        CI[Character indexer]
-        II[Item indexer]
-        MI[Merchant indexer]
-        QI[Quest indexer]
+        I1[Indexer 1]
+        IDots[...]
+        IN[Indexer N]
     end
 
     subgraph DomainCaches["Domain caches"]
-        AC[Animal cache]
-        CC[Character cache]
-        IC[Item asset cache]
-        MC[Merchant cache]
-        QC[Quest cache]
+        C1[Domain cache 1]
+        CDots[...]
+        CN[Domain cache N]
     end
 
     subgraph Rendering["Phase 2 — Rendering"]
-        AR[Animal renderer]
-        CR[Character renderer]
-        IR[Item renderer]
-        MR[Merchant renderer]
-        QR[Quest renderer]
+        R1[Renderer 1]
+        RDots[...]
+        RN[Renderer N]
         Common[Shared Markdown and navigation helpers]
     end
 
@@ -64,52 +58,37 @@ flowchart TB
     Main --> Entity
     Main --> JSON
     Main --> Icons
-    Main --> AI
-    Main --> CI
-    Main --> II
-    Main --> MI
-    Main --> QI
+    Main --> I1
+    Main --> IDots
+    Main --> IN
 
-    AI --> AC
-    CI --> CC
-    II --> IC
-    MI --> MC
-    QI --> QC
+    I1 --> C1
+    IDots --> CDots
+    IN --> CN
 
-    AC --> AR
-    CC --> CR
-    IC --> IR
-    MC --> MR
-    QC --> QR
+    C1 --> R1
+    CDots --> RDots
+    CN --> RN
 
-    AI --> Entity
-    CI --> Entity
-    II --> Entity
-    MI --> Entity
-    QI --> Entity
+    I1 --> Entity
+    IDots --> Entity
+    IN --> Entity
 
-    Main -. starts rendering after all indexers finish .-> AR
-    Main -.-> CR
-    Main -.-> IR
-    Main -.-> MR
-    Main -.-> QR
+    Main -. starts rendering after all indexers finish .-> R1
+    Main -.-> RDots
+    Main -.-> RN
 
-    Entity --> AR
-    Entity --> CR
-    Entity --> IR
-    Entity --> MR
-    Entity --> QR
+    Entity --> R1
+    Entity --> RDots
+    Entity --> RN
 
-    Icons --> AR
-    Icons --> CR
-    Icons --> IR
-    Icons --> MR
+    Icons --> R1
+    Icons --> RDots
+    Icons --> RN
 
-    AR --> Common
-    CR --> Common
-    IR --> Common
-    MR --> Common
-    QR --> Common
+    R1 --> Common
+    RDots --> Common
+    RN --> Common
     Common --> Output
     Icons --> Output
     Main --> Output
@@ -136,21 +115,13 @@ flowchart TB
 - `generator.indexer.merchant`
 - `generator.indexer.quest`
 
-Each indexer owns discovery and parsing for its domain. It populates its domain cache and registers entities using normalized asset paths rather than display names.
+Each domain indexer owns discovery and parsing for its domain. It populates its corresponding domain cache and registers entities using normalized asset paths rather than display names.
 
 The item indexer is authoritative for item display names and output destinations. Other indexers may register fallback item information when they encounter item references, but those registrations cannot replace authoritative item records. Fallback registrations are resolved deterministically so registry results do not depend on indexer order.
 
 ### Phase 2: rendering
 
-Only after all five indexers have returned does `generator.main` invoke the renderers:
-
-- `generator.renderer.animal`
-- `generator.renderer.character`
-- `generator.renderer.item`
-- `generator.renderer.merchant`
-- `generator.renderer.quest`
-
-Each renderer receives its corresponding indexed result, the documentation and icon output paths, the shared icon cache, and the shared entity registry. Renderers use the registry to resolve canonical entity names and destinations. Relative links are calculated from the page being generated, so links work from different documentation directory depths.
+Only after every indexer has returned does `generator.main` invoke the corresponding domain renderers. Each renderer receives its corresponding indexed result, the documentation and icon output paths, the shared icon cache, and the shared entity registry. Renderers use the registry to resolve canonical entity names and destinations. Relative links are calculated from the page being generated, so links work from different documentation directory depths.
 
 Renderers write Markdown but do not perform domain discovery or directory scans. After rendering, the orchestrator copies queued icons, writes the documentation index, and adds breadcrumbs and page navigation.
 
