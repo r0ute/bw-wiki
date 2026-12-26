@@ -76,7 +76,6 @@ def main() -> None:
     configure_logging()
     entity.registry.clear()
     icon_cache = IconCache(ASSETS, ICON_OUT)
-    copy_site_assets(ASSETS, DOCS)
 
     # Phase 1: every domain completes discovery and indexing before rendering.
     indexers = (
@@ -111,7 +110,7 @@ def main() -> None:
         )
         page_groups.append(result)
 
-    _timed("icons.copy_pending", icon_cache.copy_pending)
+    # Finalize generated Markdown before performing filesystem copies.
     _timed(
         "index-page",
         common.write_index_page,
@@ -120,6 +119,10 @@ def main() -> None:
         ASSETS / "T_Logo.webp",
     )
     _timed("page-navigation", common.add_page_navigation, DOCS)
+
+    # Copy assets only after all content-generation operations succeed.
+    _timed("icons.copy_pending", icon_cache.copy_pending)
+    copy_site_assets(ASSETS, DOCS)
 
 
 if __name__ == "__main__":

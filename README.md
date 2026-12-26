@@ -3,7 +3,7 @@
 ![GitHub Actions Workflow Status](https://img.shields.io/github/actions/workflow/status/r0ute/bw-wiki/pages.yml)
 ![GitHub last commit](https://img.shields.io/github/last-commit/r0ute/bw-wiki)
 
-Extracted and generated data from the **Bellwright** game.
+A searchable, automatically generated wiki built from extracted **Bellwright** game data.
 
 ## Repository contents
 
@@ -31,7 +31,6 @@ flowchart TD
     Assets["Extracted game assets<br/>JSON and image files"]
 
     subgraph Setup["Shared setup"]
-        JSON["Shared JSON cache"]
         Registry["Shared entity registry"]
         Icons["Icon cache"]
     end
@@ -48,15 +47,16 @@ flowchart TD
     end
 
     subgraph Finalization["Finalization"]
+        IndexPage["Documentation index"]
+        Navigation["Page navigation"]
         PendingIcons["Queued icon copies"]
-        Navigation["Documentation index and page navigation"]
+        SiteAssets["Favicon and logo copies"]
     end
 
     Output["docs/ — Markdown pages and site assets"]
 
-    Assets --> JSON
+    Assets --> Indexers
     Assets --> Icons
-    JSON --> Indexers
     Indexers --> DomainCaches
     DomainCaches --> Results
     Indexers --> Registry
@@ -64,24 +64,32 @@ flowchart TD
     Registry --> Renderers
     Icons --> Renderers
     Renderers --> Markdown
+    Markdown --> IndexPage
+    IndexPage --> Navigation
+    Navigation --> PendingIcons
+    PendingIcons --> SiteAssets
+    SiteAssets --> Output
     Markdown --> Output
-    Renderers --> PendingIcons
-    PendingIcons --> Output
-    Markdown --> Navigation
-    Navigation --> Output
 ```
 
 ### Execution sequence
 
-The orchestrator runs each indexer to completion before it begins rendering. The renderers then consume the indexed results and shared services. Icon copies and site navigation are finalized after rendering.
+The orchestrator runs each indexer to completion before it begins rendering. The renderers then consume the indexed results and shared services.
+
+After rendering, the orchestrator:
+
+1. Writes the documentation index.
+2. Generates breadcrumbs, top anchors, and page navigation.
+3. Copies queued icons.
+4. Copies the favicon and logo.
+
+Content-generation operations run before asset copying so that failures are detected before unnecessary filesystem writes.
 
 ```mermaid
 sequenceDiagram
     autonumber
     participant Main as generator.main
-    participant Shared as Shared services
     participant Indexer as Domain indexers
-    participant Cache as Domain caches
     participant Registry as Entity registry
     participant Renderer as Domain renderers
     participant Icons as Icon cache
@@ -89,21 +97,15 @@ sequenceDiagram
 
     Main->>Registry: Clear registry
     Main->>Icons: Initialize icon cache
-    Main->>Output: Copy favicon and logo
-    Main->>Shared: Prime shared JSON cache
 
     Note over Main,Registry: Phase 1 — indexing
     loop For each domain
         Main->>Indexer: index(assets, registry)
-        Indexer->>Cache: Discover and parse domain data
-        Cache-->>Indexer: Indexed domain data
         Indexer->>Registry: Register discovered entities
         Indexer-->>Main: Return indexed result
     end
 
-    Note over Main,Renderer: Rendering starts only after every indexer has returned
-
-    Note over Main,Output: Phase 2 — rendering
+    Note over Main,Renderer: Phase 2 — rendering
     loop For each domain
         Main->>Renderer: render(indexed result, paths, icon cache, registry)
         Renderer->>Registry: Resolve canonical names and destinations
@@ -112,9 +114,12 @@ sequenceDiagram
         Renderer-->>Main: Return page group
     end
 
-    Main->>Icons: Copy queued icons
+    Note over Main,Output: Finalization — content before asset copies
     Main->>Output: Write documentation index
-    Main->>Output: Add breadcrumbs and page navigation
+    Main->>Output: Generate page navigation
+    Main->>Icons: Copy queued icons
+    Icons->>Output: Write icon files
+    Main->>Output: Copy favicon and logo
 ```
 
 ### Component overview
@@ -127,7 +132,6 @@ flowchart TB
 
     subgraph Shared["Shared services"]
         Registry["Entity model and registry"]
-        JSON["Shared JSON cache"]
         Icons["Icon cache and site assets"]
     end
 
@@ -153,7 +157,6 @@ flowchart TB
     Output["docs/ — Generated pages and assets"]
 
     Main --> Registry
-    Main --> JSON
     Main --> Icons
     Main --> I1
     Main --> IDots
@@ -190,7 +193,7 @@ flowchart TB
 
 | Component | Responsibility |
 |---|---|
-| `generator/main.py` | Initializes shared resources, clears the registry, runs every indexer, then runs every renderer and performs final asset and navigation work. |
+| `generator/main.py` | Initializes shared resources, clears the registry, runs every indexer, then runs every renderer and performs final documentation and asset work. |
 | `generator/entity.py` | Defines the shared entity model and registry. It normalizes asset paths, stores canonical names and destinations, and resolves relative links from the source page. It has no domain-cache dependencies. |
 | `generator/cache/` | Provides shared JSON and icon services plus specialized caches for domain data. |
 | `generator/indexer/` | Discovers and parses domain assets, prepares the data required by rendering, and registers entities. Indexers do not generate Markdown. |
@@ -199,7 +202,7 @@ flowchart TB
 
 ### Phase 1: indexing
 
-`generator.main` clears the shared entity registry, initializes the icon cache, copies site assets, and primes the shared JSON cache. It then runs every domain indexer and collects each returned result.
+`generator.main` clears the shared entity registry and initializes the icon cache. It then runs every domain indexer and collects each returned result.
 
 Each domain indexer owns discovery and parsing for its domain. It populates its corresponding domain cache and registers entities using normalized asset paths rather than display names.
 
@@ -211,15 +214,24 @@ Only after every indexer has returned does `generator.main` invoke the correspon
 
 Renderers use the registry to resolve canonical entity names and destinations. Relative links are calculated from the page being generated, so links work from different documentation directory depths.
 
-Renderers write Markdown but do not perform domain discovery or directory scans. After rendering, the orchestrator copies queued icons, writes the documentation index, and adds breadcrumbs and page navigation.
+Renderers write Markdown but do not perform domain discovery or directory scans.
+
+### Finalization
+
+After rendering, the orchestrator completes documentation generation before copying assets:
+
+- The documentation index is written from the completed renderer results.
+- Breadcrumbs, top anchors, and page navigation are generated for Markdown pages.
+- Queued icon copies are performed after navigation succeeds.
+- Favicon and logo copying is performed after pending icons have been copied.
 
 ### Shared asset handling
 
 - JSON files are loaded through the shared JSON cache to avoid repeatedly decoding the same exported asset.
 - Domain caches retain parsed structures and discovery results needed by their renderers.
 - Icon lookup is cached and icon copies are queued and deduplicated.
-- Pending icons are copied after all renderers have completed.
-- Favicon and logo copying is handled as shared site-asset setup.
+- Pending icons are copied after all documentation-generation operations have completed.
+- Favicon and logo copying is handled as the final asset-copying step.
 
 ## Running the generator
 
