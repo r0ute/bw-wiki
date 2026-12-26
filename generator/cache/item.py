@@ -5,6 +5,7 @@ from pathlib import Path
 from typing import Any
 
 from .json import (
+    asset_path_index,
     discover_json,
     first_object_with_properties,
     load_json,
@@ -29,6 +30,7 @@ class AssetCache:
         self.content_root = assets_root / CONTENT_ROOT
         self.items_root = assets_root / ITEMS_ROOT
         self.categories_root = self.items_root / "Categories"
+        self.path_index = asset_path_index(self.content_root)
 
         self.discovery_root = (
             discovery_root if discovery_root is not None else self.items_root
@@ -68,53 +70,13 @@ class AssetCache:
 
         return self._properties[path]
 
-    def _resolve_case_insensitive(self, expected: Path) -> Path | None:
-        """Resolve a path by walking its components without indexing Content."""
-        try:
-            relative = expected.relative_to(self.content_root)
-        except ValueError:
-            return None
-
-        if not relative.parts or any(part in {".", ".."} for part in relative.parts):
-            return None
-
-        current = self.content_root
-
-        for index, part in enumerate(relative.parts):
-            if not current.is_dir():
-                return None
-
-            try:
-                matches = [
-                    entry
-                    for entry in current.iterdir()
-                    if entry.name.casefold() == part.casefold()
-                ]
-            except OSError:
-                return None
-
-            if len(matches) != 1:
-                return None
-
-            current = matches[0]
-
-            if index < len(relative.parts) - 1 and not current.is_dir():
-                return None
-
-        return current if current.is_file() else None
-
     def game_object(self, object_path: str) -> Path | None:
         if object_path not in self._game_objects:
             result: Path | None = None
 
             if object_path.startswith("/Game/"):
                 relative = object_path.removeprefix("/Game/").split(".", 1)[0]
-                expected = self.content_root / f"{relative}.json"
-
-                if expected.is_file():
-                    result = expected
-                else:
-                    result = self._resolve_case_insensitive(expected)
+                result = self.path_index.resolve(f"{relative}.json")
 
             self._game_objects[object_path] = result
 

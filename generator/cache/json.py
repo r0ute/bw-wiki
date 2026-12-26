@@ -54,6 +54,40 @@ def discover_json(root: Path) -> Iterator[Path]:
         )
 
 
+class AssetPathIndex:
+    """Resolve game asset references through one shared filesystem index."""
+
+    def __init__(self, content_root: Path) -> None:
+        self.content_root = content_root
+        self.paths = tuple(discover_json(content_root))
+        self._exact = {
+            path.relative_to(content_root).as_posix(): path for path in self.paths
+        }
+        self._casefold: dict[str, Path | None] = {}
+        for relative, path in self._exact.items():
+            key = relative.casefold()
+            if key in self._casefold:
+                self._casefold[key] = None
+            else:
+                self._casefold[key] = path
+
+    def resolve(self, relative: str) -> Path | None:
+        return self._exact.get(relative) or self._casefold.get(relative.casefold())
+
+
+_asset_path_indexes: dict[Path, AssetPathIndex] = {}
+
+
+def asset_path_index(content_root: Path) -> AssetPathIndex:
+    """Return the process-wide path index for an extracted Content directory."""
+    root = content_root.resolve()
+    index = _asset_path_indexes.get(root)
+    if index is None:
+        index = AssetPathIndex(root)
+        _asset_path_indexes[root] = index
+    return index
+
+
 def first_object_with_properties(objects: list[dict[str, Any]]) -> dict[str, Any]:
     return next((obj for obj in objects if isinstance(obj.get("Properties"), dict)), {})
 
@@ -80,18 +114,3 @@ def normalize_objects(
             return [item for item in objects if isinstance(item, dict)]
         return [value]
     return []
-
-
-def prime_assets(root: Path) -> int:
-    """Decode each exported JSON asset once during phase-one initialization."""
-    count = 0
-    for path in discover_json(root):
-        _shared_json_cache.load(path)
-        count += 1
-    return count
-
-
-def loaded_values() -> tuple[Any, ...]:
-    return tuple(
-        value for value in _shared_json_cache._values.values() if value is not _FAILED
-    )

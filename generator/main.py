@@ -11,7 +11,6 @@ from time import perf_counter
 
 from . import entity
 from .cache.icon import IconCache, copy_site_assets
-from .cache.json import prime_assets
 from .indexer import animal, character, item, merchant, quest
 from .renderer import animal as animal_renderer
 from .renderer import character as character_renderer
@@ -78,7 +77,6 @@ def main() -> None:
     entity.registry.clear()
     icon_cache = IconCache(ASSETS, ICON_OUT)
     copy_site_assets(ASSETS, DOCS)
-    _timed("json-cache.prime", prime_assets, ASSETS)
 
     # Phase 1: every domain completes discovery and indexing before rendering.
     indexers = (

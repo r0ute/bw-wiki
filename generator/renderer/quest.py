@@ -1,7 +1,6 @@
 """Render quest documentation to Markdown."""
 
 import re
-from dataclasses import replace
 from pathlib import Path
 
 from ..indexer.quest_model import Quest, QuestItem, QuestNode, QuestReward, QuestStep
@@ -300,15 +299,10 @@ def _write_page(
 def _write_directory(
     node: QuestNode,
     directory: Path,
-    registry=None,
 ) -> None:
     """Write quest pages while using tree nodes as directories."""
     if node.quest is not None:
-        quest = _link_quest_items(node.quest, directory.with_suffix(".md"), registry)
-        _write_quest_page(
-            directory.with_suffix(".md"),
-            quest,
-        )
+        _write_quest_page(directory.with_suffix(".md"), node.quest)
 
     if not node.children:
         return
@@ -319,11 +313,7 @@ def _write_directory(
         node.children.items(),
         key=lambda item: item[1].name.casefold(),
     ):
-        _write_directory(
-            child,
-            directory / key,
-            registry,
-        )
+        _write_directory(child, directory / key)
 
 
 def _write_tree(
@@ -352,44 +342,15 @@ def _write_tree(
         )
 
 
-def _link_quest_items(quest: Quest, page: Path, registry) -> Quest:
-    """Resolve quest item names and relative destinations from the item registry."""
-    if registry is None:
-        return quest
-
-    def linked(value):
-        entity = registry.get(value.asset_path) if value.asset_path else None
-        if entity is None:
-            return value
-        name = entity.display_name
-        if entity.destination is not None:
-            href = registry.resolve_link(value.asset_path, page).removesuffix(".md")
-            label = name.replace("[", r"\[").replace("]", r"\]")
-            name = f"[{label}]({href})"
-        return replace(value, name=name)
-
-    steps = tuple(
-        replace(step, items=tuple(linked(item) for item in step.items))
-        for step in quest.steps
-    )
-    rewards = tuple(linked(reward) for reward in quest.rewards)
-    return replace(quest, steps=steps, rewards=rewards)
-
-
 def write_category(
     docs: Path,
     category_slug: str,
     tree: QuestNode,
-    registry=None,
 ) -> None:
     """Write a quest category."""
     directory = docs / category_slug
 
-    _write_directory(
-        tree,
-        directory,
-        registry,
-    )
+    _write_directory(tree, directory)
 
     index_lines: list[str] = []
 
@@ -423,13 +384,13 @@ def _build_tree(category: str, quests: list[Quest]) -> QuestNode:
     return root
 
 
-def render(indexed, docs: Path, icon_out: Path, icon_index, registry) -> dict:
+def render(indexed, docs: Path, icon_out: Path, icon_index, _registry) -> dict:
     quests_by_category = indexed["quests"]
     output = docs / "quests"
     output.mkdir(parents=True, exist_ok=True)
     pages = []
     for category, quests in quests_by_category.items():
         slug = category.lower()
-        write_category(output, slug, _build_tree(category, quests), registry)
+        write_category(output, slug, _build_tree(category, quests))
         pages.append({"title": category, "slug": f"quests/{slug}"})
     return {"title": "Quests", "pages": pages}

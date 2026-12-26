@@ -117,7 +117,6 @@ def render_merchant_profession_page(
 def write_merchant_pages(
     docs: Path,
     merchants: list[dict[str, Any]],
-    registry=None,
 ) -> list[dict[str, str]]:
     """Write profession pages and return their index entries."""
     grouped: dict[str, list[dict[str, Any]]] = {}
@@ -132,23 +131,6 @@ def write_merchant_pages(
         entries = grouped[profession]
         slug = _profession_slug(profession)
         page = output / f"{slug}.md"
-
-        if registry is not None:
-            for merchant in entries:
-                for offer in merchant.get("offers", []):
-                    asset_path = offer.get("asset_path")
-                    entity = registry.get(asset_path) if asset_path else None
-                    if entity is None:
-                        continue
-                    offer["item"] = entity.display_name
-                    if entity.destination is not None:
-                        href = registry.resolve_link(asset_path, page).removesuffix(
-                            ".md"
-                        )
-                        label = entity.display_name.replace("[", r"\[").replace(
-                            "]", r"\]"
-                        )
-                        offer["item"] = f"[{label}]({href})"
 
         page.parent.mkdir(parents=True, exist_ok=True)
         page.write_text(
@@ -166,7 +148,7 @@ def write_merchant_pages(
     return pages
 
 
-def render(indexed, docs: Path, icon_out: Path, icon_index, registry) -> dict:
+def render(indexed, docs: Path, icon_out: Path, icon_index, _registry) -> dict:
     merchants = indexed["merchants"]
     for merchant in merchants:
         for offer in merchant["offers"]:
@@ -186,7 +168,7 @@ def render(indexed, docs: Path, icon_out: Path, icon_index, registry) -> dict:
         )
         for reference in indexed["unresolved"]:
             logger.warning("  %s", reference)
-    pages = write_merchant_pages(docs, merchants, registry)
+    pages = write_merchant_pages(docs, merchants)
     counts = Counter(merchant["profession"] for merchant in merchants)
     logger = logging.getLogger(__name__)
     logger.info(

@@ -6,8 +6,7 @@ import logging
 from collections import defaultdict
 from pathlib import Path
 
-from ..cache.item import AssetCache, game_path
-from ..cache.json import loaded_values
+from ..cache.item import AssetCache
 from .item_category import CategoryIndex
 from .item_scanner import discover_items, load_broken_relationships
 
@@ -17,28 +16,6 @@ logger = logging.getLogger(__name__)
 def index(assets_root: Path, registry):
     cache = AssetCache(assets_root)
 
-    # Resolve every referenced game asset while indexing. Renderer-side schema
-    # extractors can then use the warmed cache without filesystem discovery.
-    def references(value):
-        if isinstance(value, str):
-            if "/Game/" in value:
-                yield value
-        elif isinstance(value, dict):
-            for nested in value.values():
-                yield from references(nested)
-        elif isinstance(value, list):
-            for nested in value:
-                yield from references(nested)
-
-    for value in loaded_values():
-        for reference in references(value):
-            object_path = game_path(reference)
-            if not object_path:
-                continue
-            referenced_asset = cache.game_object(object_path)
-            if referenced_asset is not None:
-                cache.objects(referenced_asset)
-                cache.properties(referenced_asset)
     category_index = CategoryIndex.from_assets(cache)
     unresolved: list[str] = []
     items = list(discover_items(cache, category_index, unresolved))
