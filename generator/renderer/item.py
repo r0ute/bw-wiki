@@ -467,7 +467,6 @@ def _write_group_pages(
     return pages
 
 
-
 def render(
     indexed: dict,
     docs: Path,
@@ -523,7 +522,5 @@ def render(
         else:
             page = category_by_node.get(node.key)
         if page:
-            pages.append(
-                {"title": page["title"], "slug": page["slug"]}
-            )
+            pages.append({"title": page["title"], "slug": page["slug"]})
     return {"title": TITLE, "pages": pages}

@@ -1,4 +1,5 @@
 """Deduplicated, deferred icon resolution and site asset copying."""
+
 from __future__ import annotations
 
 import logging
@@ -39,8 +40,10 @@ class IconCache:
         key = relative.casefold()
         if key not in self._resolved:
             candidate = self.content_root / relative
-            candidates = (candidate,) if candidate.suffix else tuple(
-                candidate.with_suffix(ext) for ext in ICON_EXTENSIONS
+            candidates = (
+                (candidate,)
+                if candidate.suffix
+                else tuple(candidate.with_suffix(ext) for ext in ICON_EXTENSIONS)
             )
             self._resolved[key] = next(
                 (path for path in candidates if path.is_file()),

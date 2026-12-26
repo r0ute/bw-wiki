@@ -1,4 +1,5 @@
 """Quest-domain indexing."""
+
 import logging
 
 from ..cache.quest import QuestCache
@@ -20,6 +21,7 @@ def index(assets_root, registry):
 
 def _resolve_required_quests(quests_by_category):
     from dataclasses import replace
+
     titles = {
         quest.name.casefold(): quest.title
         for quests in quests_by_category.values()
@@ -30,7 +32,6 @@ def _resolve_required_quests(quests_by_category):
             quests[index] = replace(
                 quest,
                 required_quests=tuple(
-                    titles.get(name.casefold(), name)
-                    for name in quest.required_quests
+                    titles.get(name.casefold(), name) for name in quest.required_quests
                 ),
             )

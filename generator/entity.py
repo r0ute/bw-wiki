@@ -1,4 +1,5 @@
 """Shared, order-independent registry for generated wiki entities."""
+
 from __future__ import annotations
 
 import os

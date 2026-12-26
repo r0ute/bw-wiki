@@ -1,4 +1,5 @@
 """Item indexing, category construction, and authoritative entity registration."""
+
 from __future__ import annotations
 
 import logging
@@ -15,6 +16,7 @@ logger = logging.getLogger(__name__)
 
 def index(assets_root: Path, registry):
     cache = AssetCache(assets_root)
+
     # Resolve every referenced game asset while indexing. Renderer-side schema
     # extractors can then use the warmed cache without filesystem discovery.
     def references(value):
@@ -27,6 +29,7 @@ def index(assets_root: Path, registry):
         elif isinstance(value, list):
             for nested in value:
                 yield from references(nested)
+
     for value in loaded_values():
         for reference in references(value):
             object_path = game_path(reference)
@@ -65,6 +68,7 @@ def index(assets_root: Path, registry):
     # The item renderer computes destinations from this complete, stable index.
     # Register every item as authoritative before any other renderer runs.
     from .item_paths import item_output_paths
+
     item_outputs = item_output_paths(
         category_index,
         by_category,
@@ -73,8 +77,11 @@ def index(assets_root: Path, registry):
     )
     for item in items:
         registry.register(
-            item.path, "item", item.name or item.stem,
-            item_outputs.get(item.path), authoritative=True,
+            item.path,
+            "item",
+            item.name or item.stem,
+            item_outputs.get(item.path),
+            authoritative=True,
         )
     logger.info("Item definitions indexed: %s", len(items))
     if unresolved:

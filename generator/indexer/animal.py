@@ -1,4 +1,5 @@
 """Animal-domain discovery and model construction (indexing phase only)."""
+
 from __future__ import annotations
 
 from ..cache.animal import AnimalCache

@@ -1,4 +1,5 @@
 """Character-domain indexing."""
+
 from ..cache.character import CharacterCache
 from .character_scanner import discover_character_data
 

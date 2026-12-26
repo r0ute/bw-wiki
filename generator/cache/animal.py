@@ -254,8 +254,13 @@ def _memoize_discovery(method):
 
 
 for _method_name in (
-    "animal_templates", "horse_breeds", "horse_tiers", "horse_traits",
-    "animal_skill_templates", "animal_equipment_templates", "quest_animals",
+    "animal_templates",
+    "horse_breeds",
+    "horse_tiers",
+    "horse_traits",
+    "animal_skill_templates",
+    "animal_equipment_templates",
+    "quest_animals",
     "husbandry_facilities",
 ):
     setattr(

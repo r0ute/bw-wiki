@@ -1,4 +1,5 @@
 """Shared JSON loading and normalization cache."""
+
 from __future__ import annotations
 
 import json
@@ -60,10 +61,13 @@ def first_object_with_properties(objects: list[dict[str, Any]]) -> dict[str, Any
 def first_properties(objects: list[dict[str, Any]]) -> dict[str, Any]:
     return first_object_with_properties(objects).get("Properties", {})
 
+
 _shared_json_cache = JsonCache()
+
 
 def load_json(path: Path) -> Any:
     return _shared_json_cache.load(path)
+
 
 def normalize_objects(
     value: Any, *, unwrap_objects: bool = True
@@ -77,6 +81,7 @@ def normalize_objects(
         return [value]
     return []
 
+
 def prime_assets(root: Path) -> int:
     """Decode each exported JSON asset once during phase-one initialization."""
     count = 0
@@ -88,7 +93,5 @@ def prime_assets(root: Path) -> int:
 
 def loaded_values() -> tuple[Any, ...]:
     return tuple(
-        value
-        for value in _shared_json_cache._values.values()
-        if value is not _FAILED
+        value for value in _shared_json_cache._values.values() if value is not _FAILED
     )

@@ -1,4 +1,5 @@
 """Two-phase generator orchestration: index every domain, then render."""
+
 from __future__ import annotations
 
 import logging
@@ -52,10 +53,7 @@ class _LevelColorFormatter(logging.Formatter):
 
 def configure_logging() -> None:
     logging.addLevelName(TIMING_LEVEL, "TIMING")
-    no_color = (
-        "NO_COLOR" in os.environ
-        or os.environ.get("TERM", "").lower() == "dumb"
-    )
+    no_color = "NO_COLOR" in os.environ or os.environ.get("TERM", "").lower() == "dumb"
     use_color = not no_color and (
         bool(os.environ.get("FORCE_COLOR"))
         or os.environ.get("GITHUB_ACTIONS", "").lower() == "true"

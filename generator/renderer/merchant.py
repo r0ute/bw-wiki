@@ -142,12 +142,12 @@ def write_merchant_pages(
                         continue
                     offer["item"] = entity.display_name
                     if entity.destination is not None:
-                        href = registry.resolve_link(
-                            asset_path, page
-                        ).removesuffix(".md")
-                        label = entity.display_name.replace(
-                            "[", r"\["
-                        ).replace("]", r"\]")
+                        href = registry.resolve_link(asset_path, page).removesuffix(
+                            ".md"
+                        )
+                        label = entity.display_name.replace("[", r"\[").replace(
+                            "]", r"\]"
+                        )
                         offer["item"] = f"[{label}]({href})"
 
         page.parent.mkdir(parents=True, exist_ok=True)

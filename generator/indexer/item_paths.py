@@ -1,4 +1,5 @@
 """Deterministic item output-path planning, completed during indexing."""
+
 from pathlib import Path
 
 
@@ -19,9 +20,9 @@ def _category_path(index, node, populated_categories):
     )
     if singleton is not None:
         groups = ancestors[: ancestors.index(singleton) + 1]
-        return "/".join(
-            ["items", *(index.slug(group.title) for group in groups)]
-        ) + ".md"
+        return (
+            "/".join(["items", *(index.slug(group.title) for group in groups)]) + ".md"
+        )
     return "/".join(["items", *parts, index.slug(node.title) + ".md"])
 
 
@@ -40,6 +41,7 @@ def _item_slug(item, used):
 
 def index_slug(value):
     import re
+
     return re.sub(r"[^a-z0-9]+", "-", value.casefold()).strip("-") or "category"
 
 

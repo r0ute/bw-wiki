@@ -1,4 +1,5 @@
 """Merchant-domain indexing."""
+
 from ..cache.merchant import MerchantCache
 from .merchant_scanner import discover_merchants
 
